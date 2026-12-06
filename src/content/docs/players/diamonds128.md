@@ -1,10 +1,10 @@
 ---
 title: diamonds128
-description: 玩家 wdnmd 的个人页面
+description: 玩家 diamonds128 的个人页面
 ---
 
 这里是 **服主** 的个人页面  
-没什么想说的，只是觉得时间过的真快，有时真的想让时间停下来  
+这个人 24 小时都泡在浏览器里面，要么就是在编辑文件或者玩游戏，恨不得把家中渣机的性能榨干  
 
-人究竟为什么而活着呢？  
+家里的傻猫  
 ![黑豆](/my-server-docs/images/players/diamonds128/heidou.jpg)
