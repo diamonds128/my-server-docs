@@ -23,7 +23,7 @@ description: 本服务器的服务端安装的模组列表
 | 模组名称 | 用途 |
 | --- | --- |
 | [C2ME](https://modrinth.com/mod/c2me-fabric) | 并发区块管理引擎，优化性能 |
-| Chunk Sending | 优化区块数据包分发 |
+| [Chunk Sending](https://www.curseforge.com/minecraft/mc-mods/chunk-sending-forge-fabric) | 优化区块数据包分发 |
 | [LazyDFU](https://modrinth.com/mod/lazydfu) | 加速游戏启动 |
 | [Lithium](https://modrinth.com/mod/lithium) | 优化实体与红石计算 |
 | [MemoryLeakFix](https://modrinth.com/mod/memoryleakfix) | 修复内存泄漏 |
@@ -86,7 +86,7 @@ description: 本服务器的服务端安装的模组列表
 
 | 模组名称 | 用途 |
 | --- | --- |
-| Cupboard | 开发前置库（配置框架、崩溃追踪） |
+| [Cupboard](https://www.curseforge.com/minecraft/mc-mods/cupboard) | 开发前置库（配置框架、崩溃追踪） |
 | [Fabric API](https://modrinth.com/mod/fabric-api) | Fabric 模组基础 API |
 | [Fabric Language Kotlin](https://modrinth.com/mod/fabric-language-kotlin) | Kotlin 语言支持库 |
 | [Fabric Permissions API](https://modrinth.com/mod/fabric-permissions-api) | 权限 API |
