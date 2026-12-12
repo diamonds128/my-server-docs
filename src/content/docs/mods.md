@@ -57,7 +57,7 @@ description: 本服务器的服务端安装的模组列表
 | [Ledger](https://modrinth.com/mod/ledger)<sup>[查看相关页面](/my-server-docs/search)</sup> | 行为记录与回滚 |
 | [LuckPerms](https://modrinth.com/mod/luckperms) | 权限管理 |
 | [Vanish](https://modrinth.com/mod/vanish) | 管理员隐身 |
-<!--11月24日关闭 | MCPServer | 允许 AI Agent 监控、管理服务器 | -->
+<!--由于服务器没有 SSL 证书，且无法本地部署Agent，没有实际作用，因此在2026年11月24日关闭此模组 | MCPServer | 允许 AI Agent 监控、管理服务器 | -->
 
 ### JE/BE 互通
 实现 Java 版与基岩版互通
