@@ -70,3 +70,7 @@ description: 常见问题
 ## 这个页面没有你的问题？  
 
 查阅与你问题相关的文档，实在找不到解决方案到群中求助，你也可以 [编辑此页面](https://github.com/diamonds128/my-server-docs/edit/main/src/content/docs/faq.md)  
+
+---
+
+如果有能力，请尽量自己解决问题，利用搜索引擎，例如 [Bing](https://bing.com) 或[Google](https://google.com)，或者 AI 例如[DeepSeek](https://deepseek.com)。实在无法自行解决问题再寻求真人帮助  
