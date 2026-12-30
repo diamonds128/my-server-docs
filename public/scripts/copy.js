@@ -27,7 +27,7 @@
     clearTimeout(timeoutId);
     timeoutId = setTimeout(function () {
       el.classList.remove('md3-snackbar--active');
-    }, 1500);
+    }, 4000); // MD3：无 action 的 snackbar 自动消失，建议 4–10 秒，取 4 秒
   }
 
   function fallbackCopy(text) {

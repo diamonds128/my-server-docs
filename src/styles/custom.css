@@ -1,3 +1,91 @@
+/* ==========================================================================
+   站点自定义样式（Starlight + starlight-theme-md3 之上的本站样式）
+
+   本文件主要由 AI 维护，人工不直接编写 CSS。改前请先读本说明。
+
+   层叠层约定（顺序从低到高，已在下方 @layer 声明中固定）：
+     starlight.base → starlight.reset → starlight.core → starlight.content
+     → starlight.components → starlight.utils
+     → md3.tokens → md3.bridge → md3.base → md3.layout → md3.prose
+     → md3.components → md3.code → md3.motion → md3.utilities
+     → my-reset → my-overrides
+   - my-reset：修正 / 重置 / 兼容性补丁（修 bug 类，不带风格倾向）。
+   - my-overrides：主动覆盖、主题增强、本站组件（converter / snackbar / 卡片等）样式。
+   - 文末「未分层补丁」刻意不放进 @layer：其中是 !important、revert，或需要压过
+     未分层样式的规则（Expressive Code 的注入样式、AccentSwitcher.astro 的 scoped
+     <style> 等）。CSS 中层叠规则是「未分层 > 分层」，把这些搬进 @layer 会被主题
+     或组件样式反超，直接造成视觉回归。改动前先确认对应样式是否已分层。
+
+   已知脆弱点（升级 Starlight / md3 / 插件时需复查）：
+   - 侧边栏分组图标按组内锚点链接匹配（:has(a[href*="…"])），锚点为
+     /welcome、/permissions、/tools/、/players/、/gallery；改链接或改组时要同步改选择器。
+   - 依赖 Starlight / md3 / 组件内部结构的选择器：
+       mobile-starlight-toc .dropdown a
+       .mobile-preferences starlight-accent-select .md3-accent-select__menu
+       .mobile-preferences .preference-controls .md3-accent-select__button
+       .mobile-preferences .preference-controls .md3-theme-select__button
+       .sidebar-content [aria-current='page']
+       .sidebar-content ul.top-level > li > details > summary .group-label
+       .sl-announcement-icon / .sl-announcement
+       .sl-link-button.tonal / .card .title .md-icon
+       starlight-toc / mobile-starlight-toc li:has(a[href*="#footnote-label"])
+       .expressive-code .copy .feedback
+       html[data-md3-route-state='leaving']
+
+   排版策略：
+   - 文档源文本「中英文之间手动加空格」+ Starlight 0.39+ 默认 text-autospace，
+     在支持该属性的浏览器上两者叠加生效，目前可接受。
+   - 禁止在本文件添加任何模拟中英文间距的规则（letter-spacing / word-spacing /
+     伪元素插空格），避免与手动空格、text-autospace 三者叠加。
+   - kbd 显式设 text-autospace: no-autospace，键帽不参与自动间距。
+
+   字体策略：
+   - 字体交给浏览器 / 系统默认（个人意愿）：不加全局 Web Font，不用硬编码
+     font-family / font-size 覆盖系统偏好。
+   - 字体重置依赖 revert（退回浏览器默认字体）与未分层的最高优先级，因此放在文末未分层区。
+   ========================================================================== */
+
+@layer starlight.base, starlight.reset, starlight.core, starlight.content,
+  starlight.components, starlight.utils,
+  md3.tokens, md3.bridge, md3.base, md3.layout, md3.prose,
+  md3.components, md3.code, md3.motion, md3.utilities,
+  my-reset, my-overrides;
+
+/* ==========================================================================
+   my-reset — 修正 / 重置 / 兼容性补丁
+   ========================================================================== */
+@layer my-reset {
+/* 修复：移动端目录项点击 ripple 溢出到整页。主题 JS 会给目录项创建 ripple，但 motion 选择器漏加了 overflow:hidden，导致波纹放大后溢出页面。 */
+mobile-starlight-toc .dropdown a {
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* 修复 iOS：移动端“本页内容”栏是 fixed 定位在顶部，公告初始会被它盖住重叠。
+   改为给公告容器加顶部留白，让公告从目录栏正下方开始，随文档流正常滚动；
+   不再吸顶（吸顶会导致滚动时盖住文档标题、并产生空白间隙）。 */
+@media (max-width: 49.999rem) {
+  /* .sl-announcements-container 是 display:contents，不产生盒子，margin 无效。
+     必须把偏移加到实际渲染的 .sl-announcement 上。
+     公告默认紧贴目录栏下方但会被盖住一点，补足间距避开固定栏。 */
+  .sl-announcement {
+    margin-top: 1rem;
+  }
+}
+
+/* iOS Safari：点按控件时 WebKit 会画一层灰色高亮（tap highlight），
+   与 MD3 状态层/涟漪无关，纯属浏览器默认行为。
+   开关是 <label> 包 <input>，两者都可能闪，故对整个组件内所有元素关闭。 */
+.conv,
+.conv * {
+  -webkit-tap-highlight-color: transparent;
+}
+}
+
+/* ==========================================================================
+   my-overrides — 主动覆盖 / 主题增强 / 本站组件样式
+   ========================================================================== */
+@layer my-overrides {
 /* 页面标题字号与粗细 */
 :root {
   --sl-text-5xl: 2.5rem;
@@ -7,34 +95,18 @@
 :root {
   --sl-text-code: 1rem;
 }
-.expressive-code,
-.expressive-code code {
-  font-size: inherit;
-}
+
 /* 行内代码也跟随正文大小 */
 .sl-markdown-content :not(pre) > code {
   font-size: 1em;
 }
 
-/* 代码块复制提示：改用 BaseLayout 注入的全局 MD3 Snackbar，
+/* 代码块复制提示：改用 copy.js 创建的全局 MD3 Snackbar，
    Expressive Code 自带的气泡已隐藏（见文件底部 .expressive-code .copy .feedback）。 */
-
-h1 {
-  font-weight: 700 !important;
-}
 
 /* 导航栏 Logo：固定较小高度，避免被 md3 较大的 --sl-nav-height 撑大 */
 .site-title img {
   height: 1.25rem;
-}
-
-/* 字体：使用用户自己的字体（revert = 浏览器默认字体），而非主题强制的 system-ui。
-   custom.css 无 @layer，天然优先于 starlight/md3 的 layered 声明。
-   注意：不能只改 .sl-link-button，因 font-family 是继承属性，
-   需覆盖全局变量 --__sl-font 才能让 body 及所有继承文本生效。 */
-:root {
-  --__sl-font: revert !important;
-  --__sl-font-mono: revert !important;
 }
 
 /* 存档种子这类高亮文本的固定强调色：指定绿色，不随主题色（accent）切换，
@@ -52,53 +124,14 @@ h1 {
     var(--md-sys-motion-easing-standard);
 }
 
-/* 修复：移动端目录项点击 ripple 溢出到整页。主题 JS 会给目录项创建 ripple，但 motion 选择器漏加了 overflow:hidden，导致波纹放大后溢出页面。 */
-mobile-starlight-toc .dropdown a {
-  overflow: hidden;
-  isolation: isolate;
-}
-
-/* 移动端主题色菜单：向右、向上展开，避免溢出视口 */
-.mobile-preferences starlight-accent-select .md3-accent-select__menu {
-  inset-block-start: auto;
-  inset-block-end: calc(100% + 0.5rem);
-  inset-inline-start: 0;
-  inset-inline-end: auto;
-  height: auto;
-  transform-origin: bottom left;
-  max-inline-size: calc(100vw - 2rem);
-}
-
-/* 页面切换（route-leaving）时，让旧侧边栏高亮项平滑淡出而非瞬间消失 */
-@media (prefers-reduced-motion: no-preference) {
-  html[data-md3-route-state='leaving']
-    .sidebar-content [aria-current='page'] {
-    background-color: transparent !important;
-  }
-}
-
-/* 公告图标 md3 化：改成圆形彩色徽章容器 + 白色填充图标，与主题图标风格一致 */
+/* 公告图标 md3 化：改成圆形彩色徽章容器 + 白色填充图标，与主题图标风格一致。
+   图标颜色（color）需 !important，见文末未分层补丁。 */
 .sl-announcement-icon {
   box-sizing: content-box;
   padding: 0.375rem;
   border-radius: var(--md-sys-shape-full);
   background-color: var(--sl-announcement-border);
-  /* MD3：填充色容器上的图标用 on-* 角色。on-primary 在浅色主题为白色、
-     暗色主题为深色，极性跟随主题（原先是硬编码 #fff）。 */
-  color: var(--md-sys-color-on-primary) !important;
   opacity: 1;
-}
-
-/* 修复 iOS：移动端“本页内容”栏是 fixed 定位在顶部，公告初始会被它盖住重叠。
-   改为给公告容器加顶部留白，让公告从目录栏正下方开始，随文档流正常滚动；
-   不再吸顶（吸顶会导致滚动时盖住文档标题、并产生空白间隙）。 */
-@media (max-width: 49.999rem) {
-  /* .sl-announcements-container 是 display:contents，不产生盒子，margin 无效。
-     必须把偏移加到实际渲染的 .sl-announcement 上。
-     公告默认紧贴目录栏下方但会被盖住一点，补足间距避开固定栏。 */
-  .sl-announcement {
-    margin-top: 1rem;
-  }
 }
 
 /* === 社交图标：MD3 圆形图标按钮 ===
@@ -129,57 +162,58 @@ mobile-starlight-toc .dropdown a {
   box-shadow: var(--md3-focus-ring);
 }
 
-pre,
-code {
-  font-family: revert;
-}
-
-/* iOS Safari：点按控件时 WebKit 会画一层灰色高亮（tap highlight），
-   与 MD3 状态层/涟漪无关，纯属浏览器默认行为。
-   开关是 <label> 包 <input>，两者都可能闪，故对整个组件内所有元素关闭。 */
-.conv,
-.conv * {
-  -webkit-tap-highlight-color: transparent;
-}
-
 /* === 复制成功提示（Snackbar）===
-   MD3 动效：进入 150ms emphasized-decelerate、退出 75ms emphasized-accelerate。
-   主题 token 无 75ms 档，退出取 short2(100ms) 近似；用 token 可在
-   prefers-reduced-motion 下自动归零。 */
+   按 MD3 Snackbar 规范实现：
+   - 容器 inverse-surface / 文字 inverse-on-surface / 圆角 extra-small(4dp)
+     / 阴影 elevation level3
+   - 文字 body-medium（14sp / 400 / 20sp）；单行高 48dp、双行 68dp
+     （padding-block 14px、padding-inline 16px，刚好凑出 48 与 68）
+   - 位置：底部居中；compact 距底 8dp，≥600dp 距底 24dp、宽 344–672dp
+   - 无 action 的 snackbar 自动消失：JS 设为 4s（MD3 建议 4–10s）
+   - 一次只显示一个（单例元素，重复触发只重置计时）
+   - 动效：进入 medium2(300ms) emphasized-decelerate、
+     退出 short4(200ms) emphasized-accelerate；主题 token 在
+     prefers-reduced-motion 下自动归零 */
 .md3-snackbar {
   position: fixed;
-  bottom: 2rem;
-  left: 50%;
-  transform: translateX(-50%) scale(0.9);
-  background: var(--md-sys-color-primary);
-  color: var(--md-sys-color-on-primary);
-  padding: 0.75rem 1.5rem;
-  border-radius: 100px;
-  font-size: 0.875rem;
-  font-weight: 400;
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.06);
+  inset-block-end: 0.5rem;
+  inset-inline-start: 50%;
+  translate: -50% 0;
+  scale: 0.9;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  max-inline-size: calc(100vw - 1rem);
+  min-block-size: 3rem;
+  padding: 0.875rem 1rem;
+  border-radius: var(--md-sys-shape-corner-extra-small);
+  background: var(--md-sys-color-inverse-surface);
+  color: var(--md-sys-color-inverse-on-surface);
+  box-shadow: var(--md-sys-elevation-level3);
+  font-size: var(--md-sys-typescale-body-medium-size);
+  font-weight: var(--md-sys-typescale-body-medium-weight);
+  line-height: var(--md-sys-typescale-body-medium-line-height);
+  letter-spacing: var(--md-sys-typescale-body-medium-tracking);
   opacity: 0;
-  transition: opacity var(--md-sys-motion-duration-short2)
+  transition:
+    opacity var(--md-sys-motion-duration-short4)
       var(--md-sys-motion-easing-emphasized-accelerate),
-    transform var(--md-sys-motion-duration-short2)
+    scale var(--md-sys-motion-duration-short4)
       var(--md-sys-motion-easing-emphasized-accelerate);
   z-index: 9999;
   pointer-events: none;
-  white-space: nowrap;
 }
 .md3-snackbar--active {
   opacity: 1;
-  transform: translateX(-50%) scale(1);
-  pointer-events: auto;
-  /* 进入：150ms emphasized-decelerate */
-  transition-duration: var(--md-sys-motion-duration-short3);
+  scale: 1;
+  transition-duration: var(--md-sys-motion-duration-medium2);
   transition-timing-function: var(--md-sys-motion-easing-emphasized-decelerate);
 }
-@media (max-width: 600px) {
+@media (min-width: 37.5rem) {
   .md3-snackbar {
-    white-space: normal;
-    max-width: 90vw;
-    padding: 0.75rem 1.25rem;
+    inset-block-end: 1.5rem;
+    min-inline-size: 21.5rem;
+    max-inline-size: 42rem;
   }
 }
 
@@ -518,9 +552,10 @@ code {
 }
 
 /* === 侧边栏分组图标（Material Symbols Outlined，mask 跟随 currentColor）===
-   顺序对应 astro.config.mjs 中 sidebar 的分组：
-   1 基础 / 2 命令与权限（进阶）/ 3 工具 / 4 个人页面 / 5 其他。
-   调整分组顺序或增删分组时，这里要同步改 nth-child，否则图标会整体错位。
+   用 :has() 匹配分组内的锚点链接定位（不再依赖 nth-child 次序，分组重排不会错位）：
+     基础 → /welcome，命令与权限（进阶）→ /permissions，工具 → /tools/，
+     个人页面 → /players/，其他 → /gallery
+   锚点页改名或从分组移除时，要同步修改下方的 :has() 选择器。
    图标颜色统一为 on-surface-variant（与分组文字同色），
    不做「当前分组变主色」——主色图标与分组文字、侧栏选中项的
    secondary-container 色块不是一套色，放在一起不协调。 */
@@ -538,19 +573,19 @@ code {
   -webkit-mask: var(--md3-nav-icon) center / contain no-repeat;
   mask: var(--md3-nav-icon) center / contain no-repeat;
 }
-.sidebar-content ul.top-level > li:nth-child(1) > details > summary .group-label::before {
+.sidebar-content ul.top-level > li:has(a[href*="/welcome"]) > details > summary .group-label::before {
   --md3-nav-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M560-564v-68q33-14 67.5-21t72.5-7q26 0 51 4t49 10v64q-24-9-48.5-13.5T700-600q-38 0-73 9.5T560-564Zm0 220v-68q33-14 67.5-21t72.5-7q26 0 51 4t49 10v64q-24-9-48.5-13.5T700-380q-38 0-73 9t-67 27Zm0-110v-68q33-14 67.5-21t72.5-7q26 0 51 4t49 10v64q-24-9-48.5-13.5T700-490q-38 0-73 9.5T560-454ZM260-320q47 0 91.5 10.5T440-278v-394q-41-24-87-36t-93-12q-36 0-71.5 7T120-692v396q35-12 69.5-18t70.5-6Zm260 42q44-21 88.5-31.5T700-320q36 0 70.5 6t69.5 18v-396q-33-14-68.5-21t-71.5-7q-47 0-93 12t-87 36v394Zm-40 118q-48-38-104-59t-116-21q-42 0-82.5 11T100-198q-21 11-40.5-1T40-234v-482q0-11 5.5-21T62-752q46-24 96-36t102-12q58 0 113.5 15T480-740q51-30 106.5-45T700-800q52 0 102 12t96 36q11 5 16.5 15t5.5 21v482q0 23-19.5 35t-40.5 1q-37-20-77.5-31T700-240q-60 0-116 21t-104 59ZM280-494Z'/%3E%3C/svg%3E");
 }
-.sidebar-content ul.top-level > li:nth-child(2) > details > summary .group-label::before {
+.sidebar-content ul.top-level > li:has(a[href*="/permissions"]) > details > summary .group-label::before {
   --md3-nav-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M160-160q-33 0-56.5-23.5T80-240v-480q0-33 23.5-56.5T160-800h640q33 0 56.5 23.5T880-720v480q0 33-23.5 56.5T800-160H160Zm0-80h640v-400H160v400Zm140-40-56-56 103-104-104-104 57-56 160 160-160 160Zm180 0v-80h240v80H480Z'/%3E%3C/svg%3E");
 }
-.sidebar-content ul.top-level > li:nth-child(3) > details > summary .group-label::before {
+.sidebar-content ul.top-level > li:has(a[href*="/tools/"]) > details > summary .group-label::before {
   --md3-nav-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M686-132 444-376q-20 8-40.5 12t-43.5 4q-100 0-170-70t-70-170q0-36 10-68.5t28-61.5l146 146 72-72-146-146q29-18 61.5-28t68.5-10q100 0 170 70t70 170q0 23-4 43.5T584-516l244 242q12 12 12 29t-12 29l-84 84q-12 12-29 12t-29-12Zm29-85 27-27-256-256q18-20 26-46.5t8-53.5q0-60-38.5-104.5T386-758l74 74q12 12 12 28t-12 28L332-500q-12 12-28 12t-28-12l-74-74q9 57 53.5 95.5T360-440q26 0 52-8t47-25l256 256ZM472-488Z'/%3E%3C/svg%3E");
 }
-.sidebar-content ul.top-level > li:nth-child(4) > details > summary .group-label::before {
+.sidebar-content ul.top-level > li:has(a[href*="/players/"]) > details > summary .group-label::before {
   --md3-nav-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M367-527q-47-47-47-113t47-113q47-47 113-47t113 47q47 47 47 113t-47 113q-47 47-113 47t-113-47ZM160-160v-112q0-34 17.5-62.5T224-378q62-31 126-46.5T480-440q66 0 130 15.5T736-378q29 15 46.5 43.5T800-272v112H160Zm80-80h480v-32q0-11-5.5-20T700-306q-54-27-109-40.5T480-360q-56 0-111 13.5T260-306q-9 5-14.5 14t-5.5 20v32Zm296.5-343.5Q560-607 560-640t-23.5-56.5Q513-720 480-720t-56.5 23.5Q400-673 400-640t23.5 56.5Q447-560 480-560t56.5-23.5ZM480-640Zm0 400Z'/%3E%3C/svg%3E");
 }
-.sidebar-content ul.top-level > li:nth-child(5) > details > summary .group-label::before {
+.sidebar-content ul.top-level > li:has(a[href*="/gallery"]) > details > summary .group-label::before {
   --md3-nav-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='m260-520 220-360 220 360H260ZM700-80q-75 0-127.5-52.5T520-260q0-75 52.5-127.5T700-440q75 0 127.5 52.5T880-260q0 75-52.5 127.5T700-80Zm-580-20v-320h320v320H120Zm580-60q42 0 71-29t29-71q0-42-29-71t-71-29q-42 0-71 29t-29 71q0 42 29 71t71 29Zm-500-20h160v-160H200v160Zm202-420h156l-78-126-78 126Zm78 0ZM360-340Zm340 80Z'/%3E%3C/svg%3E");
 }
 
@@ -678,13 +713,6 @@ code {
   transform: scale(0.6);
 }
 
-/* === 代码块复制提示：隐藏 Expressive Code 自带气泡 ===
-   改用 BaseLayout 注入的全局 MD3 Snackbar（见 .md3-snackbar）。
-   气泡仍由 EC 生成并控制 .show 类，这里直接隐藏，避免与 Snackbar 重复。 */
-.expressive-code .copy .feedback {
-  display: none !important;
-}
-
 /*用于显示serif字体，在任意元素上加 class="font-serif" 即可*/
 .font-serif {
   font-family: serif;
@@ -750,16 +778,6 @@ code {
   border-top: 1px solid var(--md-sys-color-outline-variant);
 }
 
-/* 隐藏侧边栏中的 Footnotes 目录项 */
-starlight-toc li:has(a[href="#footnote-label"]),
-starlight-toc li:has(a[href="#footnotes"]),
-starlight-toc li:has(a[href="#user-content-footnote-label"]),
-mobile-starlight-toc li:has(a[href="#footnote-label"]),
-mobile-starlight-toc li:has(a[href="#footnotes"]),
-mobile-starlight-toc li:has(a[href="#user-content-footnote-label"]) {
-  display: none !important;
-}
-
 /* === 脚注返回箭头（Material Symbols keyboard_return）===
    remark-gfm 生成的返回链接内容是 U+21A9 ↩，iOS 会把它当 Emoji 渲染成 ↩️（彩色、
    带 FE0F 变体选择符）。这里隐藏原字符，改用 mask + 内联 SVG 绘制官方
@@ -779,19 +797,6 @@ mobile-starlight-toc li:has(a[href="#user-content-footnote-label"]) {
   background-color: currentColor;
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M360-240 120-480l240-240 56 56-144 144h488v-160h80v240H272l144 144-56 56Z'/%3E%3C/svg%3E") center / contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M360-240 120-480l240-240 56 56-144 144h488v-160h80v240H272l144 144-56 56Z'/%3E%3C/svg%3E") center / contain no-repeat;
-}
-
-/* === 修复移动端偏好设置按钮等高 === */
-.mobile-preferences .preference-controls .md3-accent-select__button,
-.mobile-preferences .preference-controls .md3-theme-select__button {
-  /* MD3 标准触控高度 40dp */
-  block-size: 2.5rem !important;
-  min-block-size: 2.5rem !important;
-  /* 确保不受内部 padding 影响 */
-  box-sizing: border-box !important;
-  padding-block: 0 !important;
-  /* 内部元素垂直居中 */
-  align-items: center;
 }
 
 /* 键帽 <kbd>
@@ -841,4 +846,98 @@ mobile-starlight-toc li:has(a[href="#user-content-footnote-label"]) {
 .sl-markdown-content kbd:active {
   box-shadow: inset 0 0 0 var(--md-sys-color-outline-variant);
   transform: translateY(1px);
+}
+}
+
+/* ==========================================================================
+   未分层补丁（故意留在 @layer 之外，原因见文件头部说明）
+   ========================================================================== */
+
+/* 页面标题加粗（主题默认字重更轻）；!important 用于确保压过主题的标题字重声明。 */
+h1 {
+  font-weight: 700 !important;
+}
+
+/* 字体：使用用户自己的字体（revert = 浏览器默认字体），而非主题强制的 system-ui。
+   留在未分层：这是全局字体策略，用未分层的最高优先级保证不被主题/组件的分层声明影响
+   （含 !important 的层序反转：分层里的 important 会输给更早层的 important）。
+   注意：不能只改 .sl-link-button，因 font-family 是继承属性，
+   需覆盖全局变量 --__sl-font 才能让 body 及所有继承文本生效。 */
+:root {
+  --__sl-font: revert !important;
+  --__sl-font-mono: revert !important;
+}
+
+/* 代码块字号：Expressive Code 的样式以未分层方式注入，只能未分层 + 同等特异性覆盖。 */
+.expressive-code,
+.expressive-code code {
+  font-size: inherit;
+}
+
+/* 移动端主题色菜单：向右、向上展开，避免溢出视口。
+   需压过 AccentSwitcher.astro 的 scoped <style>（未分层，默认 top right 方向），
+   故必须留在未分层。 */
+.mobile-preferences starlight-accent-select .md3-accent-select__menu {
+  inset-block-start: auto;
+  inset-block-end: calc(100% + 0.5rem);
+  inset-inline-start: 0;
+  inset-inline-end: auto;
+  height: auto;
+  transform-origin: bottom left;
+  max-inline-size: calc(100vw - 2rem);
+}
+
+/* 页面切换（route-leaving）时，让旧侧边栏高亮项平滑淡出而非瞬间消失 */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-md3-route-state='leaving']
+    .sidebar-content [aria-current='page'] {
+    background-color: transparent !important;
+  }
+}
+
+/* 公告图标颜色：!important 压过插件 scoped 样式里的 color（原为 --sl-announcement-icon）。
+   MD3：填充色容器上的图标用 on-* 角色。on-primary 在浅色主题为白色、
+   暗色主题为深色，极性跟随主题（原先是硬编码 #fff）。 */
+.sl-announcement-icon {
+  color: var(--md-sys-color-on-primary) !important;
+}
+
+/* 代码字体同样交回浏览器默认；与 --__sl-font 同理放在未分层区，优先于 starlight/md3 的等宽字体声明。 */
+pre,
+code {
+  font-family: revert;
+}
+
+/* === 代码块复制提示：隐藏 Expressive Code 自带气泡 ===
+   改用 copy.js 创建的全局 MD3 Snackbar（见 .md3-snackbar）。
+   气泡仍由 EC 生成并控制 .show 类，这里直接隐藏，避免与 Snackbar 重复。
+   EC 样式未分层，故用 !important。 */
+.expressive-code .copy .feedback {
+  display: none !important;
+}
+
+/* 隐藏侧边栏中的 Footnotes 目录项；
+   display:none 需 !important 压过 Starlight 目录项的显示规则。 */
+starlight-toc li:has(a[href="#footnote-label"]),
+starlight-toc li:has(a[href="#footnotes"]),
+starlight-toc li:has(a[href="#user-content-footnote-label"]),
+mobile-starlight-toc li:has(a[href="#footnote-label"]),
+mobile-starlight-toc li:has(a[href="#footnotes"]),
+mobile-starlight-toc li:has(a[href="#user-content-footnote-label"]) {
+  display: none !important;
+}
+
+/* === 修复移动端偏好设置按钮等高 ===
+   组件按钮样式带更高特异性 / !important，这里也需 !important 才能覆盖，
+   且未分层才能保证优先。 */
+.mobile-preferences .preference-controls .md3-accent-select__button,
+.mobile-preferences .preference-controls .md3-theme-select__button {
+  /* MD3 标准触控高度 40dp */
+  block-size: 2.5rem !important;
+  min-block-size: 2.5rem !important;
+  /* 确保不受内部 padding 影响 */
+  box-sizing: border-box !important;
+  padding-block: 0 !important;
+  /* 内部元素垂直居中 */
+  align-items: center;
 }
