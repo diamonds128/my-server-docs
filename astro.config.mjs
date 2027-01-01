@@ -86,6 +86,7 @@ export default defineConfig({
           collapsed: true,
           items: [
             { label: '群聊历史', link: '/history/groups' },
+            { label: '炸服事件', link: '/incident' },
           ],
         },
         {
