@@ -221,10 +221,10 @@ export default defineConfig({
           displayMode: 'stack',
           announcements: [
             {
-              id: 'welcome',
-              content: '文档站正在测试中！欢迎PR',
-              variant: 'tip',
-              endDate: '2026-09-01',
+              id: 'warning',
+              content: '【突发事件】我们的微信分群遭到封禁',
+              variant: 'danger',
+              endDate: '2027-01-16',
             },
           ],
         }),
