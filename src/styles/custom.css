@@ -896,10 +896,14 @@ h1 {
 }
 
 /* 公告图标颜色：!important 压过插件 scoped 样式里的 color（原为 --sl-announcement-icon）。
-   MD3：填充色容器上的图标用 on-* 角色。on-primary 在浅色主题为白色、
-   暗色主题为深色，极性跟随主题（原先是硬编码 #fff）。 */
+   MD3：填充色容器上的图标用 on-* 角色。图标徽章底色取 --sl-announcement-border，
+   而 md3 主题把 --sl-color-red 映到 error，因此 danger 公告配 on-error
+   （浅色 = 白字、暗色 = 深红字，极性跟随主题）；其余变体沿用 on-primary。 */
 .sl-announcement-icon {
   color: var(--md-sys-color-on-primary) !important;
+}
+.sl-announcement[data-variant='danger'] .sl-announcement-icon {
+  color: var(--md-sys-color-on-error) !important;
 }
 
 /* 代码字体同样交回浏览器默认；与 --__sl-font 同理放在未分层区，优先于 starlight/md3 的等宽字体声明。 */
