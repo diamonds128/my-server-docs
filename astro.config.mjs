@@ -82,6 +82,13 @@ export default defineConfig({
           ],
         },
         {
+          label: '历史',
+          collapsed: true,
+          items: [
+            { label: '群聊', link: '/history/group' },
+          ],
+        },
+        {
           label: '个人页面',
           collapsed: true,
           items: [
