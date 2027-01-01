@@ -61,18 +61,6 @@ mobile-starlight-toc .dropdown a {
   isolation: isolate;
 }
 
-/* 修复 iOS：移动端“本页内容”栏是 fixed 定位在顶部，公告初始会被它盖住重叠。
-   改为给公告容器加顶部留白，让公告从目录栏正下方开始，随文档流正常滚动；
-   不再吸顶（吸顶会导致滚动时盖住文档标题、并产生空白间隙）。 */
-@media (max-width: 49.999rem) {
-  /* .sl-announcements-container 是 display:contents，不产生盒子，margin 无效。
-     必须把偏移加到实际渲染的 .sl-announcement 上。
-     公告默认紧贴目录栏下方但会被盖住一点，补足间距避开固定栏。 */
-  .sl-announcement {
-    margin-top: 1rem;
-  }
-}
-
 /* iOS Safari：点按控件时 WebKit 会画一层灰色高亮（tap highlight），
    与 MD3 状态层/涟漪无关，纯属浏览器默认行为。
    开关是 <label> 包 <input>，两者都可能闪，故对整个组件内所有元素关闭。 */
@@ -124,14 +112,13 @@ mobile-starlight-toc .dropdown a {
     var(--md-sys-motion-easing-standard);
 }
 
-/* 公告图标 md3 化：改成圆形彩色徽章容器 + 白色填充图标，与主题图标风格一致。
-   图标颜色（color）需 !important，见文末未分层补丁。 */
+/* 公告图标 md3 化：改成圆形实心徽章容器（底色取 --sl-announcement-border 的容器色）
+   + 白色填充图标，与主题图标风格一致。图标颜色与 opacity 需 !important，见文末未分层公告块。 */
 .sl-announcement-icon {
   box-sizing: content-box;
   padding: 0.375rem;
   border-radius: var(--md-sys-shape-full);
   background-color: var(--sl-announcement-border);
-  opacity: 1;
 }
 
 /* === 社交图标：MD3 圆形图标按钮 ===
@@ -895,12 +882,88 @@ h1 {
   }
 }
 
+/* === 公告条：按 MD3 规则重做插件样式 ===
+   插件（starlight-announcement）样式 scoped 且未分层，覆盖只能留在未分层区并带 !important。
+   MD3 没有 banner 组件，这里借用 MD3 的容器/文本角色、形状、状态层与 motion token：
+   - 容器：变体容器色纯色（danger → error-container），去掉渐变、描边、内阴影和左侧强调竖条
+   - 形状：shape-corner-large 圆角，宽度与正文容器（.sl-container）对齐
+   - 文本：on-*-container 角色（--sl-announcement-accent 经 md3 主题桥接后即 on-error-container）
+   - 交互：状态层 hover 8% / pressed 12%，关闭按钮 40dp 圆形，过渡用 motion token */
+.sl-announcement {
+  inline-size: calc(100% - 2 * var(--sl-content-pad-x)) !important;
+  max-inline-size: var(--sl-content-width) !important;
+  margin-block: 0.75rem 0 !important;
+  margin-inline: auto !important;
+  padding: 0.75rem 1rem !important;
+  border: 0 !important;
+  border-radius: var(--md-sys-shape-corner-large) !important;
+  background: var(--sl-announcement-bg) !important;
+  box-shadow: none !important;
+}
+/* 移动端固定“本页内容”栏会盖住公告，补足顶部间距（原在 my-reset 的补丁并入此处）。 */
+@media (max-width: 49.999rem) {
+  .sl-announcement {
+    margin-block-start: 1rem !important;
+  }
+}
+/* 左侧强调竖条不属于 MD3（层次靠色调，不靠装饰条）。 */
+.sl-announcement::before {
+  display: none !important;
+}
+.sl-announcement-text {
+  color: var(--sl-announcement-accent) !important;
+}
+.sl-announcement-link {
+  min-block-size: 2.5rem !important;
+  padding: 0 0.75rem !important;
+  border-radius: var(--md-sys-shape-corner-full) !important;
+  background: transparent !important;
+  color: var(--sl-announcement-accent) !important;
+  transition: background-color var(--md-sys-motion-duration-short3)
+    var(--md-sys-motion-easing-standard) !important;
+}
+.sl-announcement-link:hover {
+  background: color-mix(in srgb, var(--sl-announcement-accent) 8%, transparent) !important;
+  color: var(--sl-announcement-accent) !important;
+}
+.sl-announcement-link:active {
+  background: color-mix(in srgb, var(--sl-announcement-accent) 12%, transparent) !important;
+}
+.sl-announcement-link svg {
+  transition: none !important;
+}
+.sl-announcement-link:hover svg {
+  transform: none !important;
+}
+.sl-announcement-dismiss {
+  inline-size: 2.5rem !important;
+  block-size: 2.5rem !important;
+  border-radius: var(--md-sys-shape-corner-full) !important;
+  color: var(--sl-announcement-accent) !important;
+  transition: background-color var(--md-sys-motion-duration-short3)
+    var(--md-sys-motion-easing-standard) !important;
+}
+.sl-announcement-dismiss:hover {
+  background: color-mix(in srgb, var(--sl-announcement-accent) 8%, transparent) !important;
+  color: var(--sl-announcement-accent) !important;
+}
+.sl-announcement-dismiss:active {
+  background: color-mix(in srgb, var(--sl-announcement-accent) 12%, transparent) !important;
+  transform: none !important;
+}
+.sl-announcement-dismiss:focus-visible {
+  outline: 3px solid var(--sl-announcement-accent) !important;
+  outline-offset: 2px !important;
+}
+
 /* 公告图标颜色：!important 压过插件 scoped 样式里的 color（原为 --sl-announcement-icon）。
    MD3：填充色容器上的图标用 on-* 角色。图标徽章底色取 --sl-announcement-border，
    而 md3 主题把 --sl-color-red 映到 error，因此 danger 公告配 on-error
-   （浅色 = 白字、暗色 = 深红字，极性跟随主题）；其余变体沿用 on-primary。 */
+   （浅色 = 白字、暗色 = 深红字，极性跟随主题）；其余变体沿用 on-primary。
+   opacity 一并压过插件的 0.9，保证徽章为实心容器色。 */
 .sl-announcement-icon {
   color: var(--md-sys-color-on-primary) !important;
+  opacity: 1 !important;
 }
 .sl-announcement[data-variant='danger'] .sl-announcement-icon {
   color: var(--md-sys-color-on-error) !important;
