@@ -85,7 +85,7 @@ export default defineConfig({
           label: '历史',
           collapsed: true,
           items: [
-            { label: '群聊', link: '/history/group' },
+            { label: '群聊', link: '/history/groups' },
           ],
         },
         {
@@ -230,6 +230,10 @@ export default defineConfig({
             {
               id: 'warning',
               content: '【突发事件】我们的微信分群遭到封禁',
+              link: {
+                text: '查看群聊历史',
+                href: '/my-server-docs/history/groups/',
+              },
               variant: 'danger',
               endDate: '2027-01-16',
             },
