@@ -24,6 +24,9 @@
           "include": "#say"
         },
         {
+          "include": "#custom_commands"
+        },
+        {
           "include": "#names"
         },
         {
@@ -40,6 +43,22 @@
         },
         {
           "include": "#selectors"
+        }
+      ]
+    },
+    "custom_commands": {
+      "patterns": [
+        {
+          "name": "meta.custom_commands",
+          "match": "^\\s*(/)?(linkaccount|changePassword|perimeterinfo|minimotd|banhammer|tempban-ip|tempmute|unban-ip|unmutes|unregister|register|bluemap|luckperms|counter|profile|distance|whereis|logout|login|account|unban|pardon|tempban|unmute|vanish|ledger|geyser|carpet|player|script|spark|track|spawn|kiss|skin|auth|view|kick|mute|todo|wlist|transfer|here|seed|info|tab|bot|loc|sop|vris|ban-ip|ban|lp|lg|bm|sit|log|reg|l|v|tick)(?=[\\s]|$)",
+          "captures": {
+            "1": {
+              "name": "keyword.control.flow.mcfunction"
+            },
+            "2": {
+              "name": "keyword.control.flow.mcfunction"
+            }
+          }
         }
       ]
     },
