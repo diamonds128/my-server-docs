@@ -25,7 +25,9 @@ description: 了解Skin Restorer皮肤设置
 <summary><strong>Mojang</strong></summary>
 
 从有效的正版玩家账号上获取皮肤并应用  
-`/skin set mojang <用户名>  <目标玩家名>`  
+```mcfunction
+/skin set mojang <用户名>  <目标玩家名>
+```  
 目前只有这种方式可以加载出披风  
 
 </details>
@@ -38,7 +40,9 @@ description: 了解Skin Restorer皮肤设置
 **URL 必须被双引号包裹**    
 什么是 URL？请查阅 [常用术语](/my-server-docs/term#url)
  
-`/skin set web <classic或slim> "<URL>" <目标玩家名>`
+```mcfunction
+/skin set web <classic/slim> "<URL>" <目标玩家名>
+```
 
 `classic` :经典的，Steve 模型  
 `slim` ：瘦手的，Alex 模型，大部分女性皮肤都是 Alex 模型  
@@ -51,7 +55,9 @@ description: 了解Skin Restorer皮肤设置
 *注：服主当时调配置允许获取 LittlesSkin 皮肤调了大半天*  
 
 从有效的 [LittleSkin](https://littleskin.cn) 角色获取皮肤并应用  
-`/skin set littleskin <角色名> <目标玩家名>`  
+```mcfunction
+/skin set littleskin <角色名> <目标玩家名>
+```  
 
 </details>
 
