@@ -105,7 +105,6 @@ export default defineConfig({
             { label: '统计', link: '/stats' },
             { label: '存档', link: '/save' },
             { label: '服务端模组列表', link: '/mods' },
-            { label: '炸服事件', link: '/incident' },
             { label: '许可证', link: '/license' },
           ],
         },
