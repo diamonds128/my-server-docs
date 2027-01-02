@@ -1,7 +1,7 @@
 {
   "name": "my-server-docs",
   "type": "module",
-  "version": "1.7.1",
+  "version": "1.7.2",
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
@@ -10,13 +10,14 @@
     "astro": "astro"
   },
   "dependencies": {
+    "@astrojs/markdown-remark": "^7.4.0",
     "@astrojs/starlight": "^0.42.6",
     "astro": "^7.4.0",
-    "starlight-announcement": "^1.1.0",
-    "starlight-image-zoom": "^0.15.0",
+    "starlight-announcement": "^2.0.0",
+    "starlight-image-zoom": "^0.16.5",
     "starlight-theme-md3": "^0.2.0"
   },
   "devDependencies": {
-    "typescript": "^5.9.3"
+    "typescript": "^7.1.2"
   }
 }
