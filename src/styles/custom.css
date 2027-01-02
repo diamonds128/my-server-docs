@@ -914,10 +914,17 @@ h1 {
 .sl-announcement::before {
   display: none !important;
 }
+/* MD3 文字层级：正文 body-large（16px / 24px，与文档正文同号），链接 label-large（14px）。
+   插件默认正文 --sl-text-sm（14px）、链接 --sl-text-xs（13px），相对正文偏小。 */
+.sl-announcement-content {
+  font-size: var(--sl-text-base) !important;
+  line-height: 1.5 !important;
+}
 .sl-announcement-text {
   color: var(--sl-announcement-accent) !important;
 }
 .sl-announcement-link {
+  font-size: var(--sl-text-sm) !important;
   min-block-size: 2.5rem !important;
   padding: 0 0.75rem !important;
   border-radius: var(--md-sys-shape-corner-full) !important;
