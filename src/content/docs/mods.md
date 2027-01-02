@@ -28,9 +28,9 @@ description: 本服务器的服务端安装的模组列表
 | [Lithium](https://modrinth.com/mod/lithium) | 优化实体与红石计算 |
 | [MemoryLeakFix](https://modrinth.com/mod/memoryleakfix) | 修复内存泄漏 |
 | [PacketFixer](https://modrinth.com/mod/packet-fixer) | 修复数据包问题 |
-| [Spark](https://modrinth.com/mod/spark) | 性能分析工具 |
 | [Starlight](https://modrinth.com/mod/starlight) | 光照引擎优化 |
 | [TooFast](https://modrinth.com/mod/too-fast) | 移除服务端速度检测 |
+<!--由于Spark在1.20.1的最新版本不支持 Java 25，遂弃用-->
 
 ### 生电与技术支持
 为生电玩家提供便利
