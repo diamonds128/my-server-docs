@@ -35,8 +35,10 @@ jobs:
           node-version: 22            # 使用 Node 22（当前 LTS）
           cache: npm
 
+      # lockfile 里的 resolved 指向 npmmirror（本地镜像常滞后于 npm 官方源，
+      # 新版包可能 404）；CI 在海外直连官方源更快更稳，这里强制把 host 换成官方源。
       - name: Install dependencies
-        run: npm ci                   # 使用 package-lock.json 快速安装
+        run: npm ci --replace-registry-host=always --registry=https://registry.npmjs.org
 
       - name: Build project
         run: npm run build            # Astro 构建到 dist/
