@@ -102,12 +102,16 @@ const groups: { label: string; ids: string[] }[] = [
     ids: ['tools/converter', 'tools/coordinate'],
   },
   {
+    label: '历史',
+    ids: ['history/groups', 'incident'],
+  },
+  {
     label: '个人页面',
     ids: ['players/diamonds128', 'players/wdnmd'],
   },
   {
     label: '其他',
-    ids: ['gallery', 'save', 'mods', 'incident', 'license'],
+    ids: ['gallery', 'save', 'mods', 'license'],
   },
 ];
 const groupedIds = new Set(groups.flatMap((group) => group.ids));
